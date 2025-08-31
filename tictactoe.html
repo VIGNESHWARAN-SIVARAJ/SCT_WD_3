@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic Tac Toe vs Computer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f8f9fa;
+      margin: 0;
+    }
+    .container { text-align: center; }
+    h1 { margin-bottom: 20px; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-gap: 5px;
+      margin-bottom: 20px;
+    }
+    .cell {
+      width: 100px;
+      height: 100px;
+      background: white;
+      border: 2px solid #444;
+      font-size: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    .cell:hover { background: #e9ecef; }
+    .status { font-size: 18px; margin-bottom: 15px; font-weight: bold; }
+    button {
+      padding: 10px 20px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover { background: #0056b3; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Tic Tac Toe</h1>
+    <div class="status" id="status">Player X's Turn</div>
+    <div class="board" id="board"></div>
+    <button onclick="resetGame()">Restart</button>
+  </div>
+
+  <script>
+    const boardEl = document.getElementById("board");
+    const statusEl = document.getElementById("status");
+    let board = Array(9).fill("");
+    let currentPlayer = "X";
+    let gameActive = true;
+
+    function renderBoard() {
+      boardEl.innerHTML = "";
+      board.forEach((value, i) => {
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+        cell.dataset.index = i;
+        cell.textContent = value;
+        cell.addEventListener("click", playerMove);
+        boardEl.appendChild(cell);
+      });
+    }
+
+    function playerMove(e) {
+      const index = e.target.dataset.index;
+      if (!gameActive || board[index] !== "" || currentPlayer !== "X") return;
+
+      makeMove(index, "X");
+
+      if (gameActive) {
+        setTimeout(computerMove, 500); // Computer moves after 0.5s
+      }
+    }
+
+    function makeMove(index, player) {
+      if (board[index] !== "") return;
+
+      board[index] = player;
+      renderBoard();
+
+      if (checkWin()) {
+        statusEl.textContent = `Player ${player} Wins!`;
+        gameActive = false;
+      } else if (board.every(c => c !== "")) {
+        statusEl.textContent = "It's a Draw!";
+        gameActive = false;
+      } else {
+        currentPlayer = player === "X" ? "O" : "X";
+        statusEl.textContent = `Player ${currentPlayer}'s Turn`;
+      }
+    }
+
+    function computerMove() {
+      if (!gameActive) return;
+      const emptyCells = board.map((v, i) => v === "" ? i : null).filter(v => v !== null);
+      const randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+      makeMove(randomIndex, "O");
+    }
+
+    function checkWin() {
+      const wins = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+      ];
+      return wins.some(([a,b,c]) => board[a] && board[a] === board[b] && board[a] === board[c]);
+    }
+
+    function resetGame() {
+      board = Array(9).fill("");
+      currentPlayer = "X";
+      gameActive = true;
+      statusEl.textContent = "Player X's Turn";
+      renderBoard();
+    }
+
+    renderBoard();
+  </script>
+</body>
+</html>
